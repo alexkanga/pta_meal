@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #FAF8F4;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    color: #4B4A45;
+  }
+  #mindmap {
+    padding: 80px 100px;
+    display: inline-block;
+    min-width: 100%;
+    position: relative;
+  }
+  #mindmap > svg.lines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── Title ─── */
+  .map-title {
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+    z-index: 2;
+  }
+  .map-title h1 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #9A9590;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .map-title p {
+    font-size: 12px;
+    color: #B5AFA8;
+  }
+
+  /* ─── Root Node (Morandi Warm) ─── */
+  .root-node {
+    background: linear-gradient(135deg, #C6866A, #A86E54);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 22px 36px;
+    border-radius: 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: center;
+    box-shadow: 0 6px 20px rgba(198, 134, 106, 0.3);
+    letter-spacing: 0.3px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─── Left-Right Expanding Layout ─── */
+  .lr-tree {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .lr-tree .root-node {
+    padding: 24px 40px;
+    border-radius: 16px;
+    margin: 0 70px;
+    text-align: center;
+    font-size: 22px;
+  }
+
+  .sub-branch { display: flex; align-items: flex-start; gap: 0; }
+
+  /* ─── Left Side ─── */
+  .left-branches {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .left-branch {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: row-reverse;
+    gap: 0;
+  }
+  .left-branch .children {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-right: 52px;
+    align-items: flex-end;
+  }
+  .left-branch .children:has(.sub-branch) { gap: 12px; }
+  .left-branch .sub-branch .children {
+    gap: 6px;
+    margin-right: 42px;
+    margin-left: 0;
+    align-items: flex-end;
+  }
+  .left-branch .sub-branch { flex-direction: row-reverse; }
+
+  /* ─── Right Side ─── */
+  .right-branches {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .right-branch {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .right-branch .children {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-left: 52px;
+    align-items: flex-start;
+  }
+  .right-branch .children:has(.sub-branch) { gap: 12px; }
+  .right-branch .sub-branch .children {
+    gap: 6px;
+    margin-left: 42px;
+    align-items: flex-start;
+  }
+
+  /* ─── First-Level Branch Node ─── */
+  .branch-node {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 11px 22px;
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 2px solid;
+    position: relative;
+    z-index: 2;
+    letter-spacing: 0.2px;
+  }
+
+  /* ─── Leaf Node ─── */
+  .leaf {
+    font-size: 13px;
+    font-weight: 400;
+    color: #5C5A55;
+    padding: 5px 14px;
+    background: #F5F2ED;
+    border-radius: 20px;
+    border: 1px solid #E0D9CF;
+    white-space: nowrap;
+    line-height: 1.5;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─── Morandi Warm Branch Colors ─── */
+  /* 1. Terracotta — for Gestion PTA */
+  .c-terracotta {
+    background: #F7EDE7;
+    border-color: #C6866A;
+    color: #7A4E3A;
+  }
+  .c-terracotta .leaf {
+    background: #FDF6F2;
+    border-color: #E8CFC2;
+    color: #6B554A;
+  }
+
+  /* 2. Sage — for Suivi Partenariats */
+  .c-sage {
+    background: #EBF0E7;
+    border-color: #8FA87E;
+    color: #4E5F44;
+  }
+  .c-sage .leaf {
+    background: #F5F8F3;
+    border-color: #C9D4C2;
+    color: #5A6450;
+  }
+
+  /* 3. Slate — for Données Référence */
+  .c-slate {
+    background: #E8ECF0;
+    border-color: #7A8FA5;
+    color: #3E5060;
+  }
+  .c-slate .leaf {
+    background: #F3F5F7;
+    border-color: #C5CED8;
+    color: #4A5A68;
+  }
+
+  /* 4. Olive — for Tableau de Bord */
+  .c-olive {
+    background: #EDEAE0;
+    border-color: #A0956D;
+    color: #55503A;
+  }
+  .c-olive .leaf {
+    background: #F6F4EE;
+    border-color: #D1CBBB;
+    color: #5E5A48;
+  }
+
+  /* 5. Mauve — for Stack Technique */
+  .c-mauve {
+    background: #EFE5EA;
+    border-color: #A07A8F;
+    color: #5A3F4E;
+  }
+  .c-mauve .leaf {
+    background: #F7F2F5;
+    border-color: #D1C0CA;
+    color: #604A55;
+  }
+
+  /* ─── Decorative dot indicators on branch nodes ─── */
+  .branch-node::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+  .c-terracotta::before { background: #C6866A; }
+  .c-sage::before { background: #8FA87E; }
+  .c-slate::before { background: #7A8FA5; }
+  .c-olive::before { background: #A0956D; }
+  .c-mauve::before { background: #A07A8F; }
+
+  /* ─── Connector line overrides for warm palette ─── */
+  /* Lines are drawn by JS, colors set there */
+</style>
+</head>
+<body>
+<div id="mindmap" data-intent="professional">
+  <div class="map-title">
+    <h1>Architecture de l'Application</h1>
+    <p>Remplacement des fichiers Excel — AAEA PTA Manager</p>
+  </div>
+  <div class="lr-tree">
+
+    <!-- ═══════ LEFT SIDE ═══════ -->
+    <div class="left-branches">
+
+      <!-- Branch 1: Gestion PTA (7 children — largest branch) -->
+      <div class="left-branch">
+        <div class="branch-node c-terracotta">Gestion PTA</div>
+        <div class="children c-terracotta">
+          <div class="leaf">267 Activités</div>
+          <div class="leaf">28 Membres</div>
+          <div class="leaf">5 Axes stratégiques</div>
+          <div class="leaf">14 Domaines ACBF</div>
+          <div class="leaf">Statuts (6)</div>
+          <div class="leaf">Suivi avancement</div>
+          <div class="leaf">Gantt interactif</div>
+        </div>
+      </div>
+
+      <!-- Branch 3: Données Référence (5 children) -->
+      <div class="left-branch">
+        <div class="branch-node c-slate">Données Référence</div>
+        <div class="children c-slate">
+          <div class="leaf">Équipe AAEA (28)</div>
+          <div class="leaf">Référentiel ACBF</div>
+          <div class="leaf">Axes stratégiques</div>
+          <div class="leaf">Matrice RACI</div>
+          <div class="leaf">Listes déroulantes</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════ CENTER ROOT ═══════ -->
+    <div class="root-node">AAEA PTA Manager</div>
+
+    <!-- ═══════ RIGHT SIDE ═══════ -->
+    <div class="right-branches">
+
+      <!-- Branch 2: Suivi Partenariats (5 children) -->
+      <div class="right-branch">
+        <div class="branch-node c-sage">Suivi Partenariats</div>
+        <div class="children c-sage">
+          <div class="leaf">33 MOU / Projets</div>
+          <div class="leaf">26 champs données</div>
+          <div class="leaf">Codification auto</div>
+          <div class="leaf">Suivi avancement</div>
+          <div class="leaf">Rattachement PTA</div>
+        </div>
+      </div>
+
+      <!-- Branch 4: Tableau de Bord (5 children) -->
+      <div class="right-branch">
+        <div class="branch-node c-olive">Tableau de Bord</div>
+        <div class="children c-olive">
+          <div class="leaf">KPIs globaux</div>
+          <div class="leaf">Par direction</div>
+          <div class="leaf">Par axe stratégique</div>
+          <div class="leaf">Par domaine ACBF</div>
+          <div class="leaf">Export Excel / PDF</div>
+        </div>
+      </div>
+
+      <!-- Branch 5: Stack Technique (5 children) -->
+      <div class="right-branch">
+        <div class="branch-node c-mauve">Stack Technique</div>
+        <div class="children c-mauve">
+          <div class="leaf">Next.js 16</div>
+          <div class="leaf">TypeScript</div>
+          <div class="leaf">Prisma / SQLite</div>
+          <div class="leaf">shadcn / ui</div>
+          <div class="leaf">Authentification</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+/**
+ * Universal recursive connector script v4-fix (warm palette edition)
+ * Adapted for Morandi Warm color scheme
+ */
+function drawAllLines() {
+  const map = document.getElementById('mindmap');
+  if (!map) { console.error('❌ #mindmap not found'); return; }
+  const cRect = map.getBoundingClientRect();
+
+  const old = map.querySelector('svg.lines');
+  if (old) old.remove();
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('lines');
+  svg.setAttribute('width', cRect.width);
+  svg.setAttribute('height', cRect.height);
+  svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;z-index:1;';
+  let lineCount = 0;
+
+  function rel(el) {
+    const r = el.getBoundingClientRect();
+    return {
+      cx: r.left - cRect.left + r.width/2,
+      cy: r.top - cRect.top + r.height/2,
+      left: r.left - cRect.left,
+      right: r.right - cRect.left,
+    };
+  }
+
+  function drawLine(x1, y1, x2, y2, color, width) {
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('x1', Math.round(x1)); l.setAttribute('y1', Math.round(y1));
+    l.setAttribute('x2', Math.round(x2)); l.setAttribute('y2', Math.round(y2));
+    l.setAttribute('stroke', color); l.setAttribute('stroke-width', width);
+    l.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(l);
+    lineCount++;
+  }
+
+  // ─── Warm gray connectors (matching Morandi palette) ───
+  const lineStyles = [
+    { color: '#8B7E74', width: 2.5 },  // root → L1
+    { color: '#B0A8A0', width: 2 },    // L1 → L2
+    { color: '#C4BBB3', width: 1.5 },  // L2 → L3
+    { color: '#D1C9C1', width: 1.2 },  // L3 → L4
+    { color: '#DDD6CE', width: 1 },    // L4 → L5
+  ];
+  function getLineStyle(depth) {
+    const s = lineStyles[Math.min(depth, lineStyles.length - 1)];
+    return { color: s.color, width: s.width };
+  }
+
+  function connect(parentEl, childEls, color, width, dir) {
+    if (!childEls.length) return;
+    const p = rel(parentEl);
+    const startX = dir === 'left' ? p.left : p.right;
+    const startY = p.cy;
+
+    if (childEls.length === 1) {
+      const c = rel(childEls[0]);
+      const endX = dir === 'left' ? c.right : c.left;
+      const midY = Math.round((startY + c.cy) / 2);
+      drawLine(startX, midY, endX, midY, color, width);
+      return;
+    }
+
+    let closestEdge;
+    if (dir === 'left') {
+      closestEdge = Math.max(...childEls.map(ch => rel(ch).right));
+    } else {
+      closestEdge = Math.min(...childEls.map(ch => rel(ch).left));
+    }
+    const childClearance = 16;
+    const midpoint = startX + (closestEdge - startX) / 2;
+    const midFromChild = dir === 'left' ? closestEdge + childClearance : closestEdge - childClearance;
+    const midX = dir === 'left'
+      ? Math.min(midpoint, midFromChild)
+      : Math.max(midpoint, midFromChild);
+
+    drawLine(startX, startY, midX, startY, color, width);
+
+    const allCYs = childEls.map(ch => rel(ch).cy);
+    const minY = Math.min(startY, ...allCYs);
+    const maxY = Math.max(startY, ...allCYs);
+    drawLine(midX, minY, midX, maxY, color, width);
+
+    childEls.forEach(ch => {
+      const c = rel(ch);
+      const endX = dir === 'left' ? c.right : c.left;
+      const endY = c.cy;
+      drawLine(midX, endY, endX, endY, color, width);
+    });
+  }
+
+  const NODE_SEL = '.branch-node, .sub-node, .leaf, .deep-node';
+  const CONTAINER_SEL = ':scope > .children, :scope > .leaf-group, :scope > .deep-group';
+
+  function processChildren(parentNodeEl, containerEl, depth, dir) {
+    if (!containerEl) return;
+    const childNodeEls = [];
+    for (const wrapper of containerEl.children) {
+      const nodeEl = wrapper.matches?.(NODE_SEL) ? wrapper : wrapper.querySelector(NODE_SEL);
+      if (nodeEl) childNodeEls.push(nodeEl);
+    }
+    if (!childNodeEls.length) return;
+    const style = getLineStyle(depth);
+    connect(parentNodeEl, childNodeEls, style.color, style.width, dir);
+
+    for (const wrapper of containerEl.children) {
+      const nodeEl = wrapper.matches?.(NODE_SEL) ? wrapper : wrapper.querySelector(NODE_SEL);
+      if (!nodeEl) continue;
+      wrapper.querySelectorAll(CONTAINER_SEL).forEach(nc =>
+        processChildren(nodeEl, nc, depth + 1, dir)
+      );
+    }
+  }
+
+  // ─── Main flow ───
+  const rootNode = map.querySelector('.root-node');
+  if (!rootNode) { console.error('❌ .root-node not found'); return; }
+  const rp = rel(rootNode);
+
+  // Left side
+  const leftSel = '.left-side > .branch, .left-branches > .left-branch, .left-branches > div';
+  const leftBranches = map.querySelectorAll(leftSel);
+  const leftBranchNodes = [];
+  leftBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (bNode) leftBranchNodes.push(bNode);
+  });
+  if (leftBranchNodes.length) {
+    connect(rootNode, leftBranchNodes, lineStyles[0].color, lineStyles[0].width, 'left');
+  }
+  leftBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (!bNode) return;
+    processChildren(bNode, branch.querySelector(':scope > .children'), 1, 'left');
+  });
+
+  // Right side
+  const rightSel = '.right-side > .branch, .branches > .branch, .right-branches > .right-branch';
+  const rightBranches = map.querySelectorAll(rightSel);
+  const rightBranchNodes = [];
+  rightBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (bNode) rightBranchNodes.push(bNode);
+  });
+  if (rightBranchNodes.length) {
+    connect(rootNode, rightBranchNodes, lineStyles[0].color, lineStyles[0].width, 'right');
+  }
+  rightBranches.forEach(branch => {
+    const bNode = branch.querySelector('.branch-node');
+    if (!bNode) return;
+    processChildren(bNode, branch.querySelector(':scope > .children'), 1, 'right');
+  });
+
+  map.insertBefore(svg, map.firstChild);
+  console.log(`✅ Drew ${lineCount} lines`);
+}
+
+window.addEventListener('load', () => setTimeout(drawAllLines, 300));
+</script>
+</body>
+</html>

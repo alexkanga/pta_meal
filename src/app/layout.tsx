@@ -14,24 +14,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
+  title: "Cahier des Charges — AAEA PTA Manager",
+  description: "Spécification fonctionnelle et technique pour la digitalisation de la gestion stratégique de l'Association Africaine de l'Eau et de l'Assainissement.",
+  keywords: ["AAEA", "PTA", "Cahier des Charges", "Gestion de projet", "Plan de Travail Annuel"],
+  authors: [{ name: "AAEA" }],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "Cahier des Charges — AAEA PTA Manager",
+    description: "Spécification fonctionnelle et technique pour la digitalisation de la gestion stratégique AAEA",
+    siteName: "AAEA",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
+    title: "Cahier des Charges — AAEA PTA Manager",
+    description: "Spécification fonctionnelle et technique AAEA",
   },
 };
 
